@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCPD AI Dispatch — HACK CITY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">TEAM NAYAKA • HACK CITY</span>
+      <h1>VCPD <span>AI DISPATCH</span></h1>
+    </div>
+
+    <div class="wanted-panel" aria-label="Wanted Level">
+      <div class="stars" id="wantedStars">
+        <span class="star" data-star="1">★</span>
+        <span class="star" data-star="2">★</span>
+        <span class="star" data-star="3">★</span>
+        <span class="star" data-star="4">★</span>
+        <span class="star" data-star="5">★</span>
+      </div>
+      <div class="status-meta">
+        <span id="playerStatus">Clean / Undetected</span>
+        <span class="pill" id="aiProviderBadge">AI: loading...</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="autoDemoBtn" class="btn btn-pink" type="button" title="Run 1★ to 5★ Live Demo">▶ Auto-Demo</button>
+      <button id="flowBtn" class="btn btn-ghost" type="button" title="View AI Architecture">ℹ AI Flow</button>
+      <button id="ttsToggleBtn" class="btn btn-ghost" type="button" title="Toggle Police Radio Voice & Siren">🔊 Radio Voice: OFF</button>
+      <button id="cooldownBtn" class="btn btn-cyan" type="button">🛠 Pay 'n' Spray (-1★)</button>
+      <button id="resetBtn" class="btn btn-danger" type="button">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="grid-layout">
+    <!-- Left Column: Player Controls & Quick Actions -->
+    <section class="card controls-card">
+      <div class="card-header">
+        <h2>Player Action Console</h2>
+        <span class="mono" id="activeZoneLabel">Zone: Ocean Beach</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-label">Health</span>
+          <strong id="healthVal">100%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Heat</span>
+          <strong id="heatVal">0%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Strategy</span>
+          <strong id="strategyVal">Patrol</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">XP</span>
+          <strong id="xpVal">0</strong>
+        </div>
+      </div>
+
+      <div class="heat-bar-wrap" aria-label="Heat Level Meter">
+        <div class="heat-bar-fill" id="heatBarFill"></div>
+      </div>
+
+      <label class="field-label" for="zoneSelect">Select Vice City District</label>
+      <select id="zoneSelect" class="input-field"></select>
+
+      <label class="field-label" for="actionInput">Custom Action (Text or Voice)</label>
+      <form id="actionForm" class="action-form">
+        <input id="actionInput" class="input-field" type="text" placeholder="e.g. Hijack armored bank truck in Downtown..." required />
+        <button id="voiceBtn" class="btn btn-ghost" type="button" title="Speak Action">🎤</button>
+        <button id="submitBtn" class="btn btn-pink" type="submit">
+          <span id="submitText">Execute</span>
+          <span id="spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div class="quick-actions-label">Quick Vice City Actions</div>
+      <div class="quick-grid">
+        <button class="quick-btn" data-action="Speed through red light in a stolen sports car">🚗 Street Race / Speeding</button>
+        <button class="quick-btn" data-action="Hijack a luxury convertible near the boulevard">🔑 Grand Theft Auto</button>
+        <button class="quick-btn" data-action="Rob the Neon Vault Bank with an armed crew">💰 Armed Bank Heist</button>
+        <button class="quick-btn" data-action="Hack the VCPD traffic surveillance grid">💻 Cyber Grid Hack</button>
+        <button class="quick-btn" data-action="Bribe local patrol officer and hide in alley">🕶 Bribe &amp; Evade</button>
+        <button class="quick-btn" data-action="Launch RPG at police blockade">💥 Heavy Escalation</button>
+      </div>
+
+      <div class="mission-box" id="missionBox">
+        <div class="mission-tag">DYNAMIC AI COUNTER-MISSION</div>
+        <h3 id="missionTitle">No Active Pursuit</h3>
+        <p id="missionObjective">Trigger an action to generate a dynamic escape or counter-op challenge.</p>
+        <div class="mission-choices hidden" id="missionChoices">
+          <button class="btn btn-pink choice-btn" id="choiceBtn0" type="button"></button>
+          <button class="btn btn-cyan choice-btn" id="choiceBtn1" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Interactive Vice City Tactical Map -->
+    <section class="card map-card">
+      <div class="card-header">
+        <h2>Vice City Tactical Radar</h2>
+        <span class="mono" id="unitCountLabel">1 Unit Active</span>
+      </div>
+      <div class="map-canvas" id="mapCanvas" aria-label="Interactive Vice City Map">
+        <svg class="vice-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Vice City Mainland, Starfish Island & Ocean Beach Strip -->
+          <path d="M0,0 L50,0 L46,38 L35,55 L38,88 L22,100 L0,100 Z" class="land-mass" />
+          <ellipse cx="55" cy="54" rx="9" ry="7" class="land-mass" />
+          <path d="M72,12 L94,14 L90,88 L70,92 L74,52 Z" class="land-mass" />
+          <!-- Causeway Bridges -->
+          <line x1="36" y1="54" x2="73" y2="54" class="bridge-line" />
+          <line x1="44" y1="28" x2="74" y2="30" class="bridge-line" />
+          <line x1="34" y1="78" x2="72" y2="74" class="bridge-line" />
+        </svg>
+        <svg class="vectors-svg" id="vectorsSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div class="radar-sweep"></div>
+        <div id="chopperSpotlight" class="chopper-spotlight hidden"></div>
+        <div class="map-grid-lines"></div>
+        <div id="incidentPulse" class="incident-pulse hidden"></div>
+        <div id="mapZonesLayer"></div>
+        <div id="mapUnitsLayer"></div>
+      </div>
+      <div class="unit-legend">
+        <span><i class="dot zone-dot"></i> Click District to Move</span>
+        <span><i class="dot unit-dot"></i> VCPD Unit</span>
+        <span><i class="dot swat-dot"></i> SWAT / Air-1</span>
+        <span><i class="dot pulse-dot"></i> Active Incident</span>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Police Radio & Incident Feed -->
+    <section class="card feed-card">
+      <div class="card-header">
+        <h2>Live VCPD Police Radio</h2>
+        <span class="live-dot">LIVE</span>
+      </div>
+      <ul class="radio-feed" id="radioFeed"></ul>
+
+      <div class="card-header sub-header">
+        <h2>AI Incident &amp; Consequence Log</h2>
+      </div>
+      <div class="incident-list" id="incidentList">
+        <div class="empty-state">No incidents yet. Execute a player action to test VCPD-AI.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI Architecture Flow Modal -->
+  <div id="flowModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="flowModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="flowModalTitle">VCPD-AI System Architecture</h2>
+        <button id="closeFlowBtn" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-node">1. Player Action &amp; District<span>Text, Quick Button, or 🎤 Voice</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node">2. Groq / Gemini LLM + Criminal Memory<span>Classifies crime, severity (1–5), &amp; reasoning</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node">3. Strategy &amp; Dispatch Engine<span>Patrol → Pursuit → Roadblock → SWAT Strike</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node">4. Live Tactical Radar + Police Radio<span>Animated units, Air-1 spotlight, &amp; TTS audio</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
